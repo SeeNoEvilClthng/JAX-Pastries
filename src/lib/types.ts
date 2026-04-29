@@ -34,6 +34,7 @@ export type Product = {
   soldOut: boolean;
   featured: boolean;
   image: string;
+  images?: string[];
 };
 
 export type StoreData = {

@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { ChangeEvent, FormEvent, useMemo, useState } from "react";
 
 import type { OrderRecord, Product, SiteSettings } from "@/lib/types";
 
@@ -11,15 +11,25 @@ type AdminClientProps = {
   initialOrders: OrderRecord[];
 };
 
+function normalizeProduct(product: Product): Product {
+  const gallery = Array.from(new Set([...(product.images || []), product.image].filter(Boolean)));
+
+  return {
+    ...product,
+    images: gallery
+  };
+}
+
 export function AdminClient({ initialLoggedIn, initialProducts, initialSettings, initialOrders }: AdminClientProps) {
   const [loggedIn, setLoggedIn] = useState(initialLoggedIn);
-  const [products, setProducts] = useState(initialProducts);
+  const [products, setProducts] = useState(initialProducts.map(normalizeProduct));
   const [settings, setSettings] = useState<SiteSettings | null>(initialSettings);
   const [orders] = useState(initialOrders);
   const [login, setLogin] = useState({ username: "", password: "" });
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [selectedProductId, setSelectedProductId] = useState(initialProducts[0]?.id || "");
+  const [isUploadingImages, setIsUploadingImages] = useState(false);
 
   const selectedProductIndex = useMemo(
     () => products.findIndex((product) => product.id === selectedProductId),
@@ -28,7 +38,9 @@ export function AdminClient({ initialLoggedIn, initialProducts, initialSettings,
   const selectedProduct = selectedProductIndex >= 0 ? products[selectedProductIndex] : products[0] || null;
 
   function updateSelectedProduct(nextProduct: Product) {
-    setProducts((current) => current.map((product, index) => (index === selectedProductIndex ? nextProduct : product)));
+    setProducts((current) =>
+      current.map((product, index) => (index === selectedProductIndex ? normalizeProduct(nextProduct) : product))
+    );
   }
 
   function createBlankProduct() {
@@ -44,7 +56,8 @@ export function AdminClient({ initialLoggedIn, initialProducts, initialSettings,
       inventory: 12,
       soldOut: false,
       featured: false,
-      image: "/products/cookie-drop.svg"
+      image: "/products/cookie-drop.svg",
+      images: ["/products/cookie-drop.svg"]
     } satisfies Product;
   }
 
@@ -93,7 +106,7 @@ export function AdminClient({ initialLoggedIn, initialProducts, initialSettings,
     const response = await fetch("/api/admin/products", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(products)
+      body: JSON.stringify(products.map(normalizeProduct))
     });
 
     const payload = (await response.json()) as { error?: string };
@@ -104,6 +117,54 @@ export function AdminClient({ initialLoggedIn, initialProducts, initialSettings,
     }
 
     setMessage("Weekly drop products updated.");
+  }
+
+  async function handleProductImageUpload(event: ChangeEvent<HTMLInputElement>) {
+    if (!selectedProduct) {
+      return;
+    }
+
+    const files = Array.from(event.target.files || []);
+
+    if (!files.length) {
+      return;
+    }
+
+    setError("");
+    setMessage("");
+    setIsUploadingImages(true);
+
+    try {
+      const formData = new FormData();
+
+      files.forEach((file) => {
+        formData.append("images", file);
+      });
+
+      const response = await fetch("/api/admin/upload", {
+        method: "POST",
+        body: formData
+      });
+
+      const payload = (await response.json()) as { error?: string; urls?: string[] };
+
+      if (!response.ok || !payload.urls?.length) {
+        throw new Error(payload.error || "Unable to upload product images.");
+      }
+
+      const nextImages = Array.from(new Set([...(selectedProduct.images || []), ...payload.urls]));
+      updateSelectedProduct({
+        ...selectedProduct,
+        image: selectedProduct.image || payload.urls[0],
+        images: nextImages
+      });
+      setMessage(`${payload.urls.length} image${payload.urls.length === 1 ? "" : "s"} uploaded.`);
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : "Unable to upload product images.");
+    } finally {
+      setIsUploadingImages(false);
+      event.target.value = "";
+    }
   }
 
   async function handleLogout() {
@@ -118,7 +179,7 @@ export function AdminClient({ initialLoggedIn, initialProducts, initialSettings,
         <section className="admin-login-card">
           <p className="eyebrow">Admin Portal</p>
           <h1>Sign in to manage the weekly drop</h1>
-          <p>Update products, pricing, inventory, sold-out status, and payment options from one place.</p>
+          <p>Update products, pricing, inventory, sold-out status, payment options, and photos from one place.</p>
           <form className="admin-login-form" onSubmit={handleLogin}>
             <label>
               Username
@@ -301,12 +362,12 @@ export function AdminClient({ initialLoggedIn, initialProducts, initialSettings,
                       type="button"
                       onClick={() => {
                         const stamp = Date.now().toString();
-                        const duplicate = {
+                        const duplicate = normalizeProduct({
                           ...selectedProduct,
                           id: `product-${stamp}`,
                           slug: `${selectedProduct.slug}-${stamp.slice(-4)}`,
                           name: `${selectedProduct.name} Copy`
-                        };
+                        });
                         setProducts((current) => [...current, duplicate]);
                         setSelectedProductId(duplicate.id);
                       }}
@@ -324,6 +385,67 @@ export function AdminClient({ initialLoggedIn, initialProducts, initialSettings,
                     >
                       Delete product
                     </button>
+                  </div>
+                </div>
+
+                <div className="product-image-manager">
+                  <div className="product-image-manager-head">
+                    <div>
+                      <p className="eyebrow">Photos</p>
+                      <h4>Main product image and gallery</h4>
+                    </div>
+                    <label className="upload-button">
+                      <input accept="image/*" multiple type="file" onChange={handleProductImageUpload} />
+                      {isUploadingImages ? "Uploading..." : "Upload photo"}
+                    </label>
+                  </div>
+
+                  <div className="product-image-preview">
+                    <img alt={selectedProduct.name} src={selectedProduct.image} />
+                    <div>
+                      <strong>Main storefront image</strong>
+                      <p>{selectedProduct.image}</p>
+                    </div>
+                  </div>
+
+                  <div className="product-image-grid">
+                    {(selectedProduct.images || []).map((imageUrl) => (
+                      <article className={`product-image-card ${imageUrl === selectedProduct.image ? "is-primary" : ""}`} key={imageUrl}>
+                        <img alt={`${selectedProduct.name} option`} src={imageUrl} />
+                        <div className="product-image-card-actions">
+                          <button
+                            className="button-secondary"
+                            type="button"
+                            onClick={() =>
+                              updateSelectedProduct({
+                                ...selectedProduct,
+                                image: imageUrl,
+                                images: selectedProduct.images || []
+                              })
+                            }
+                          >
+                            {imageUrl === selectedProduct.image ? "Main image" : "Set as main"}
+                          </button>
+                          <button
+                            className="text-button danger-button"
+                            type="button"
+                            onClick={() => {
+                              const remainingImages = (selectedProduct.images || []).filter((entry) => entry !== imageUrl);
+                              updateSelectedProduct({
+                                ...selectedProduct,
+                                image:
+                                  selectedProduct.image === imageUrl
+                                    ? remainingImages[0] || "/products/cookie-drop.svg"
+                                    : selectedProduct.image,
+                                images: remainingImages
+                              });
+                            }}
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </article>
+                    ))}
                   </div>
                 </div>
 
@@ -350,7 +472,7 @@ export function AdminClient({ initialLoggedIn, initialProducts, initialSettings,
                     />
                   </label>
                   <label>
-                    Image path
+                    Main image path
                     <input
                       value={selectedProduct.image}
                       onChange={(event) => updateSelectedProduct({ ...selectedProduct, image: event.target.value })}
@@ -402,7 +524,7 @@ export function AdminClient({ initialLoggedIn, initialProducts, initialSettings,
                 </div>
 
                 <div className="product-editor-note">
-                  <p>Tip: if inventory reaches `0`, the storefront blocks ordering automatically even if you forget to toggle sold out.</p>
+                  <p>Tip: upload one or more photos, then click `Set as main` on the one you want customers to see first on the storefront.</p>
                 </div>
               </>
             ) : (
