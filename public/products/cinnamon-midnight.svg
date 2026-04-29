@@ -1,0 +1,9 @@
+<svg width="1200" height="1200" viewBox="0 0 1200 1200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="1200" rx="80" fill="#FDFBFF"/>
+  <circle cx="600" cy="610" r="290" fill="#F4D4BA"/>
+  <path d="M600 392C720 392 818 488 818 610C818 732 720 828 600 828C480 828 382 732 382 610C382 514 444 436 528 404" stroke="#503731" stroke-width="60" stroke-linecap="round"/>
+  <path d="M570 514C634 503 701 550 701 621C701 692 647 739 581 739C514 739 459 691 459 626C459 576 492 534 540 519" stroke="#1F1B22" stroke-width="50" stroke-linecap="round"/>
+  <path d="M430 438C560 370 756 406 830 520" stroke="#EBD9FF" stroke-width="26" stroke-linecap="round"/>
+  <circle cx="780" cy="410" r="24" fill="#D91E68"/>
+  <text x="600" y="220" text-anchor="middle" fill="#241725" font-family="Georgia, serif" font-size="78">cookies &amp; cream</text>
+</svg>

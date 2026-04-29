@@ -1,0 +1,11 @@
+<svg width="1200" height="1200" viewBox="0 0 1200 1200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="1200" rx="80" fill="#FFF7FA"/>
+  <circle cx="600" cy="610" r="290" fill="#F7D3AF"/>
+  <path d="M600 390C720 390 820 490 820 610C820 730 720 830 600 830C480 830 380 730 380 610C380 510 450 430 540 402" stroke="#B86A43" stroke-width="58" stroke-linecap="round"/>
+  <path d="M570 510C630 500 700 548 700 618C700 690 646 740 580 740C514 740 460 690 460 624C460 574 492 533 538 519" stroke="#B86A43" stroke-width="50" stroke-linecap="round"/>
+  <path d="M540 450C660 450 760 540 760 655" stroke="#FF6EA8" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="450" cy="820" r="32" fill="#FF6EA8"/>
+  <circle cx="760" cy="390" r="28" fill="#D8B8FF"/>
+  <text x="600" y="220" text-anchor="middle" fill="#D91E68" font-family="Georgia, serif" font-size="82">berry roll</text>
+</svg>
+

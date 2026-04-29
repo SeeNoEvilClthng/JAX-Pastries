@@ -1,0 +1,72 @@
+{
+  "settings": {
+    "brandName": "JAX Pastries",
+    "homepageTagline": "Small-batch cookies and cinnamon rolls made for the weekly drop.",
+    "announcement": "Fresh bakes, limited quantities, first come first served.",
+    "dropTitle": "This Week's Drop",
+    "dropSubtitle": "Claim your favorites before they sell out.",
+    "orderingOpen": true,
+    "pickupWindow": "Saturday pickup between 11:00 AM and 2:00 PM",
+    "pickupLocation": "Pickup details are confirmed after ordering.",
+    "contactEmail": "jaxpastries@gmail.com",
+    "contactPhone": "(240)326-3841",
+    "instagram": "@JAXpastries",
+    "tiktok": "@JAXpastries",
+    "cashAppHandle": "$JAXpastries",
+    "paymentMethods": {
+      "payAtPickup": true,
+      "cardApplePay": true,
+      "cashApp": true
+    }
+  },
+  "products": [
+    {
+      "id": "brown-butter-cookie",
+      "slug": "brown-butter-cookie",
+      "name": "Brown Butter Chocolate Chip",
+      "category": "Cookies",
+      "description": "Golden edges, gooey middle, and a brown-butter finish.",
+      "price": 5,
+      "inventory": 18,
+      "soldOut": false,
+      "featured": true,
+      "image": "/products/cookie-drop.svg"
+    },
+    {
+      "id": "birthday-cake-cookie",
+      "slug": "birthday-cake-cookie",
+      "name": "Birthday Cake Cookie",
+      "category": "Cookies",
+      "description": "Vanilla sugar cookie loaded with sprinkles and white chocolate.",
+      "price": 5,
+      "inventory": 12,
+      "soldOut": false,
+      "featured": true,
+      "image": "/products/cookie-party.svg"
+    },
+    {
+      "id": "strawberry-roll",
+      "slug": "strawberry-roll",
+      "name": "Strawberry Shortcake Roll",
+      "category": "Cinnamon Rolls",
+      "description": "Soft roll layered with strawberry glaze and cream cheese swirl.",
+      "price": 8,
+      "inventory": 10,
+      "soldOut": false,
+      "featured": true,
+      "image": "/products/cinnamon-berry.svg"
+    },
+    {
+      "id": "oreo-roll",
+      "slug": "oreo-roll",
+      "name": "Cookies & Cream Roll",
+      "category": "Cinnamon Rolls",
+      "description": "Cinnamon roll topped with cookies-and-cream icing and crunch.",
+      "price": 8,
+      "inventory": 8,
+      "soldOut": false,
+      "featured": false,
+      "image": "/products/cinnamon-midnight.svg"
+    }
+  ]
+}
