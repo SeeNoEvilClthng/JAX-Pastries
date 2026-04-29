@@ -261,19 +261,6 @@ export function AdminClient({ initialLoggedIn, initialProducts, initialSettings,
             />
           </label>
           <label className="toggle-row">
-            <span>Pay at pickup</span>
-            <input
-              checked={settings.paymentMethods.payAtPickup}
-              type="checkbox"
-              onChange={(event) =>
-                setSettings({
-                  ...settings,
-                  paymentMethods: { ...settings.paymentMethods, payAtPickup: event.target.checked }
-                })
-              }
-            />
-          </label>
-          <label className="toggle-row">
             <span>Card / Apple Pay</span>
             <input
               checked={settings.paymentMethods.cardApplePay}

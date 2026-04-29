@@ -31,11 +31,7 @@ export function CartPageClient({ products, settings, checkoutCancelled }: CartPa
     fulfillmentType: "pickup",
     fulfillmentDetails: "",
     notes: "",
-    paymentMethod: settings.paymentMethods.payAtPickup
-      ? "payAtPickup"
-      : settings.paymentMethods.cashApp
-        ? "cashApp"
-        : "cardApplePay"
+    paymentMethod: settings.paymentMethods.cashApp ? "cashApp" : "cardApplePay"
   });
 
   const lineItems = useMemo(() => {
@@ -65,7 +61,7 @@ export function CartPageClient({ products, settings, checkoutCancelled }: CartPa
     setIsSubmitting(true);
 
     try {
-      const endpoint = form.paymentMethod === "payAtPickup" ? "/api/orders" : "/api/checkout/session";
+      const endpoint = "/api/checkout/session";
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -104,10 +100,6 @@ export function CartPageClient({ products, settings, checkoutCancelled }: CartPa
   }
 
   function paymentLabel(method: PaymentMethodKey) {
-    if (method === "payAtPickup") {
-      return "Place order";
-    }
-
     if (method === "cashApp") {
       return "Continue to Cash App checkout";
     }
@@ -206,16 +198,6 @@ export function CartPageClient({ products, settings, checkoutCancelled }: CartPa
 
           <fieldset>
             <legend>Payment</legend>
-            <label className="radio-row">
-              <input
-                checked={form.paymentMethod === "payAtPickup"}
-                disabled={!settings.paymentMethods.payAtPickup}
-                name="paymentMethod"
-                type="radio"
-                onChange={() => setForm((current) => ({ ...current, paymentMethod: "payAtPickup" }))}
-              />
-              Pay at pickup
-            </label>
             <label className="radio-row">
               <input
                 checked={form.paymentMethod === "cardApplePay"}

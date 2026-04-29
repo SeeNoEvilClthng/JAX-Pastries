@@ -14,7 +14,7 @@
     "tiktok": "@JAXpastries",
     "cashAppHandle": "$JAXpastries",
     "paymentMethods": {
-      "payAtPickup": true,
+      "payAtPickup": false,
       "cardApplePay": true,
       "cashApp": true
     }
